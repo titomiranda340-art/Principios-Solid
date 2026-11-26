@@ -1,0 +1,49 @@
+from datetime import datetime, date
+
+class Producto:
+    def __init__(self, nombre, precio):
+        self.nombre = nombre
+        self.precio = precio
+class Perecedero:
+    def tiene_vencimiento_cercano(self, fecha_actual):
+        pass
+class ProductoAlimenticio(Producto, Perecedero):
+    def __init__(self, nombre, precio, fecha_vencimiento):
+        super().__init__(nombre, precio)
+        self.fecha_vencimiento = datetime.strptime(fecha_vencimiento, "%d/%m/%Y").date()
+    def tiene_vencimiento_cercano(self, fecha_actual):
+        dias = (self.fecha_vencimiento - fecha_actual).days
+        return 0 <= dias <= 7
+class ProductoElectronico(Producto):
+    pass
+
+class Descuento:
+    def aplicar(self, producto, fecha_actual):
+        return producto.precio
+class DescuentoAlimento(Descuento):
+    def aplicar(self, producto, fecha_actual):
+        if isinstance(producto, Perecedero) and producto.tiene_vencimiento_cercano(fecha_actual):
+            return producto.precio * 0.63
+        return producto.precio
+
+class DescuentoElectronico(Descuento):
+    def aplicar(self, producto, fecha_actual):
+        if isinstance(producto, ProductoElectronico) and producto.precio > 1000:
+            return producto.precio * 0.84
+        return producto.precio
+
+
+class ImpresoraProducto:
+    def imprimir_detalles(self, producto, precio_final):
+        print(f"Producto: {producto.nombre}")
+        print(f"Precio original: ${producto.precio}")
+        print(f"Precio final: ${precio_final:.2f}")
+
+class CajaRegistradora:
+    def __init__(self, descuento: Descuento, impresora: ImpresoraProducto):
+        self.descuento = descuento
+        self.impresora = impresora
+
+    def cobrar(self, producto: Producto, fecha_actual: date):
+        precio_final = self.descuento.aplicar(producto, fecha_actual)
+        self.impresora.imprimir_detalles(producto, precio_final)
